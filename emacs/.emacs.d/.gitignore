@@ -1,0 +1,8 @@
+*
+!.gitignore
+!init.el
+!*/
+!config/*.el
+!config/**/*
+config/.env*
+config/custom.el
