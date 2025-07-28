@@ -44,14 +44,15 @@
 ;;                                     (pdf-view-midnight-minor-mode 1)))))
 
 ;===============================================================================
-(defun et-init-ollama (&optional llm)
-  (shell-command "pkill -f 'ollama'")
+(defun et-init-ollama (&optional llm)    
   (let ((process
-	 (start-process-shell-command
-	  "ollama service" "*ollama service*" "ollama serve")))
+	 (if (eq system-type 'gnu/linux) nil
+	   (progn (with-temp-buffer (shell-command "pkill -f 'ollama'"))
+		  (start-process-shell-command
+		   "ollama service" "*ollama service*" "ollama serve")))))    
     (progn
-      (setq i 0)
-      (setq ready nil)
+      (setq ready (if (eq process nil) 't nil))
+      (setq i 0)      
       (while (and (not ready) (< i 10))
 	(sleep-for 0.5)
 	(with-current-buffer (process-buffer process)
@@ -61,12 +62,12 @@
 	    (setq ready 't)))
 	(1+ i))
       (when ready
-	(and-let* ((models (shell-command-to-string "ollama list"))
-		   (llm? (and llm (string-match-p (concat "\n" llm ":") models)))
-		   (_ (string-match (concat "\n" (if llm? llm ".+") ":") models))
-		   (model (match-string 0 models))
-		   (_ (message (concat "Using Ollama model: " model))))
-	  (intern (replace-regexp-in-string "[\n:]" "" model)))))))
+	(let* ((models (shell-command-to-string "ollama list"))
+	       (llm? (and llm (string-match-p (concat "\n" llm ":") models)))
+	       (_ (string-match (concat "\n" (if llm? llm ".+") ":") models))		   
+	       (model (match-string 0 models))
+	       (_ (message (concat "Using Ollama model: " model))))
+	  (and model (intern (replace-regexp-in-string "[\n:]" "" model))))))))
 
 (defun et-init-llm ()
   (interactive)
@@ -103,10 +104,10 @@
 				 "mistralai/Mixtral-8x7B-Instruct-v0.1"
 				 "codellama/CodeLlama-13b-Instruct-hf"
 				 "codellama/CodeLlama-34b-Instruct-hf"))))))
-	(setq gptel-post-response-functions
-	      (lambda (begin end)
-		(progn (when (string-equal "*HAL*" (buffer-name))
-			 (goto-char (point-max)))))))
+      (setq gptel-post-response-functions
+	    (lambda (begin end)
+	      (progn (when (string-equal "*HAL*" (buffer-name))
+		       (goto-char (point-max)))))))
     :bind
     (:map et/gai-map
 	  ("RET" . gptel-send)
