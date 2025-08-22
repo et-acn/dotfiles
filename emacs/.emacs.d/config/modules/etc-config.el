@@ -112,7 +112,7 @@
     (:map et/gai-map
 	  ("RET" . gptel-send)
 	  ("ESC" . gptel-abort)
-	  ("a" . gptel-add)
+	  ("c" . gptel-add)
 	  ("m" . gptel-menu)
 	  ("r" . gptel-rewrite)
 	  ("o" . gptel)))

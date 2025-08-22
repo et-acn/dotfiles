@@ -24,12 +24,14 @@
 
 (defun et-init-wsl-browse-url-browser ()
   (let ((cmd-exe (executable-find "cmd.exe"))
-	(cmd-args '("/c" "start")))
+	(cmd-args '("/c" "start"))
+	(browsefn (lambda (url &optional _)
+		    (funcall #'browse-url-generic (url-encode-url url)))))
     (when (file-exists-p cmd-exe)
       (setq browse-url-generic-program  cmd-exe
 	    browse-url-generic-args     cmd-args
-	    browse-url-browser-function 'browse-url-generic
-	    search-web-default-browser 'browse-url-generic))))
+	    browse-url-browser-function browsefn
+	    search-web-default-browser browsefn))))
 ;;==============================================================================
 ;; Make Magit useable across the Windows/Linux air-gap
 
@@ -46,7 +48,8 @@ and add advice to dynamically adjust the executable before magit execution."
 (defun et-magit-switch (&optional x &rest _)
   "Set the appropriate Git executable for dynamic default-directory."
   (if (string-prefix-p "/mnt/" default-directory)
-      (setq magit-git-executable "/mnt/c/Program Files/Git/bin/git.exe")
+      (setq magit-git-executable
+	    "/mnt/c/users/ewan.townshend/portable/git/bin/git.exe")
     (setq magit-git-executable "/usr/bin/git")))
 
 (defun magit-wsl-with-git-exe-p ()

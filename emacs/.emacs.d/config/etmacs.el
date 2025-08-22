@@ -93,8 +93,10 @@
 	      (et-init-etc STEM)
 	      (et-init-dev STEM LANGS)
 	      ))
-      ((member "-pretty" command-line-args)
-       (progn (setq command-line-args (delete "-pretty" command-line-args))
+      ((or (member "--pretty" command-line-args)
+	   (member "-p" command-line-args))
+       (progn (setq command-line-args
+		    (delete "-p" (delete "--pretty" command-line-args)))
 	      (et-init-gui CONF)
 	      (et-init-org STEM)
 	      (et-init-etc STEM)

@@ -23,7 +23,10 @@
   "Initialize all programming modes"
   (interactive)
   (message "Initializing prog modes")
-  (use-package magit)
+  (when-let* ((git-path (or (executable-find "git") (getenv "git-path"))))
+    (use-package magit
+      :init
+      (magit-git-executable git-path)))
   ;;(use-package projectile)
   (use-package helm-projectile
     :bind ("C-x C-p" . 'helm-projectile))
@@ -325,9 +328,10 @@
     ;; ((csharp-mode csharp-ts-mode) . lsp)
     ((csharp-mode csharp-ts-mode) . eglot-ensure))
   (use-package sharper
-    :demand t
+    :requires (csharp-mode)
     :bind
-    ("C-c n" . sharper-main-transient))
+    (:map csharp-mode-map
+	  ("C-c e" . sharper-main-transient)))
   ;; https://github.com/OmniSharp/omnisharp-roslyn/issues/2589
   ;; project-find-function supporting both C# and F#:
   ;; (defun dotnet-mode/find-sln-or-fsproj (dir-or-file)
