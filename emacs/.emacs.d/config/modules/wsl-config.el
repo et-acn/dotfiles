@@ -20,7 +20,12 @@
 (defun et-init-wsl-nw-clipboard ()
     (use-package xclip
       :config
-      (xclip-mode 1)))
+      (xclip-mode 1)
+      ;; (setq select-active-regions nil)
+      ;; (setq select-enable-clipboard t)
+      ;; (setq select-enable-primary nil)
+      ;; (setq interprogram-cut-function #'gui-select-text)
+      ))
 
 (defun et-init-wsl-browse-url-browser ()
   (let ((cmd-exe (executable-find "cmd.exe"))
@@ -49,7 +54,7 @@ and add advice to dynamically adjust the executable before magit execution."
   "Set the appropriate Git executable for dynamic default-directory."
   (if (string-prefix-p "/mnt/" default-directory)
       (setq magit-git-executable
-	    "/mnt/c/users/ewan.townshend/portable/git/bin/git.exe")
+	    "/usr/bin/git")
     (setq magit-git-executable "/usr/bin/git")))
 
 (defun magit-wsl-with-git-exe-p ()
