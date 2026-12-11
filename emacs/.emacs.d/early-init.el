@@ -1,0 +1,8 @@
+(setenv "HOME" (subst-char-in-string ?\\ ?/ (getenv "USERPROFILE")))
+(setq user-emacs-directory (concat (getenv "HOME") "/.emacs.d/"))
+(let ((mingw (expand-file-name (concat user-emacs-directory "windows/mingw64/bin"))))
+  (when (and (eq system-type 'windows-nt) (file-exists-p mingw))
+    (let ((paths (parse-colon-path (getenv "PATH"))))
+      (add-to-list 'paths mingw)
+      (setenv "PATH" (string-join (delq nil paths) path-separator))
+      (add-to-list 'exec-path mingw))))
