@@ -4,9 +4,6 @@
 (setq debug-on-error t)
 (prefer-coding-system 'utf-8)
 
-(setq user-full-name "Ewan Townshend"
-      user-mail-address "ewan@etown.dev")
-
 ;;==============================================================================
 (defconst STEM (expand-file-name "~/-/"))
 (defconst CONF (concat user-emacs-directory "config/"))
