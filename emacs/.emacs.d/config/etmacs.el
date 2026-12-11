@@ -75,16 +75,17 @@
 
 ;;==============================================================================
 
+(unless (eq system-type 'windows-nt)
+  (use-package exec-path-from-shell
+    :config
+    (exec-path-from-shell-initialize)))
+
 (require 'gui-config) ; user interface
 (require 'dev-config) ; development
 (require 'org-config) ; org-mode
 (require 'etc-config) ; other
 (require 'patches)
 (patch)
-
-(use-package exec-path-from-shell
-  :config
-  (exec-path-from-shell-initialize))
 
 ;; Main dispatch
 (cond ((display-graphic-p)
